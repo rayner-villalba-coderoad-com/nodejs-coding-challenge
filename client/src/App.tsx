@@ -1,18 +1,29 @@
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState, FormEvent, ChangeEvent } from 'react'
 
 const API = 'http://localhost:4000/api'
 
-export default function App() {
-  const [items, setItems] = useState([])
-  const [title, setTitle] = useState('')
-  const [description, setDescription] = useState('')
-  const [loading, setLoading] = useState(false)
+interface Item {
+  id: number
+  title: string
+  description: string
+}
+
+interface ItemPayload {
+  title: string
+  description: string
+}
+
+export default function App(): JSX.Element {
+  const [items, setItems] = useState<Item[]>([])
+  const [title, setTitle] = useState<string>('')
+  const [description, setDescription] = useState<string>('')
+  const [loading, setLoading] = useState<boolean>(false)
 
   useEffect(() => {
     fetchItems()
   }, [])
 
-  async function fetchItems() {
+  async function fetchItems(): Promise<void> {
     setLoading(true)
     try {
       const res = await fetch(`${API}/items`)
@@ -25,17 +36,18 @@ export default function App() {
     }
   }
 
-  async function addItem(e) {
+  async function addItem(e: FormEvent<HTMLFormElement>): Promise<void> {
     e.preventDefault()
     if (!title.trim()) return
-    const payload = { title, description }
+
+    const payload: ItemPayload = { title, description }
     try {
       const res = await fetch(`${API}/items`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       })
-      const created = await res.json()
+      const created: Item = await res.json()
       setItems(prev => [...prev, created])
       setTitle('')
       setDescription('')
@@ -44,8 +56,9 @@ export default function App() {
     }
   }
 
-  async function removeItem(id) {
+  async function removeItem(id: number): Promise<void> {
     if (!confirm('Delete this item?')) return
+
     try {
       await fetch(`${API}/items/${id}`, { method: 'DELETE' })
       setItems(prev => prev.filter(i => i.id !== id))
@@ -54,13 +67,29 @@ export default function App() {
     }
   }
 
+  const handleTitleChange = (e: ChangeEvent<HTMLInputElement>): void => {
+    setTitle(e.target.value)
+  }
+
+  const handleDescriptionChange = (e: ChangeEvent<HTMLInputElement>): void => {
+    setDescription(e.target.value)
+  }
+
   return (
     <div className="container">
       <h1>CodeRoad Marketplace</h1>
 
       <form onSubmit={addItem} className="form">
-        <input placeholder="Title" value={title} onChange={e => setTitle(e.target.value)} />
-        <input placeholder="Description" value={description} onChange={e => setDescription(e.target.value)} />
+        <input
+          placeholder="Title"
+          value={title}
+          onChange={handleTitleChange}
+        />
+        <input
+          placeholder="Description"
+          value={description}
+          onChange={handleDescriptionChange}
+        />
         <button type="submit">Add</button>
       </form>
 
