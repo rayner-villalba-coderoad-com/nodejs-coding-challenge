@@ -38,33 +38,12 @@ export default function App(): JSX.Element {
 
   async function addItem(e: FormEvent<HTMLFormElement>): Promise<void> {
     e.preventDefault()
-    if (!title.trim()) return
-
-    const payload: ItemPayload = { title, description }
-    try {
-      const res = await fetch(`${API}/items`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      })
-      const created: Item = await res.json()
-      setItems(prev => [...prev, created])
-      setTitle('')
-      setDescription('')
-    } catch (err) {
-      console.error(err)
-    }
+    // PUT YOUR CODE HERE
   }
 
   async function removeItem(id: number): Promise<void> {
     if (!confirm('Delete this item?')) return
-
-    try {
-      await fetch(`${API}/items/${id}`, { method: 'DELETE' })
-      setItems(prev => prev.filter(i => i.id !== id))
-    } catch (err) {
-      console.error(err)
-    }
+    // PUT YOUR CODE HERE
   }
 
   const handleTitleChange = (e: ChangeEvent<HTMLInputElement>): void => {
